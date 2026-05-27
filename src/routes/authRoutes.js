@@ -6,6 +6,8 @@ import {
   getMe,
   updateDetails,
   updatePassword,
+  sendOTP,
+  verifyOTP,
 } from "../controllers/authController.js";
 import { protect } from "../middleware/auth.js";
 
@@ -14,6 +16,8 @@ const router = express.Router();
 // Public routes
 router.post("/signup", signup);
 router.post("/signin", signin);
+router.post("/send-otp", sendOTP);
+router.post("/verify-otp", verifyOTP);
 
 // Protected routes
 router.post("/logout", protect, logout);

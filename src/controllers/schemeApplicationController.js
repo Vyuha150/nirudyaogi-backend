@@ -17,7 +17,7 @@ export const submitApplication = async (req, res) => {
 
     // Check if user already applied
     const existingApplication = await SchemeApplication.findOne({
-      user: req.user.id,
+      user: req.user._id,
       scheme: req.body.scheme,
     });
 
@@ -31,7 +31,7 @@ export const submitApplication = async (req, res) => {
     // Create application
     const application = await SchemeApplication.create({
       ...req.body,
-      user: req.user.id,
+      user: req.user._id,
     });
 
     // Increment application count
@@ -181,7 +181,7 @@ export const checkEligibility = async (req, res) => {
 // @access  Private
 export const getMyApplications = async (req, res) => {
   try {
-    const applications = await SchemeApplication.find({ user: req.user.id })
+    const applications = await SchemeApplication.find({ user: req.user._id })
       .populate("scheme", "title type category benefits deadline")
       .sort({ submittedAt: -1 });
 
@@ -258,7 +258,7 @@ export const getApplication = async (req, res) => {
 
     // Check if user owns this application or is admin
     if (
-      application.user._id.toString() !== req.user.id &&
+      application.user._id.toString() !== req.user._id.toString() &&
       req.user.role !== "admin"
     ) {
       return res.status(403).json({
@@ -292,7 +292,7 @@ export const updateApplicationStatus = async (req, res) => {
       {
         status,
         adminNotes,
-        reviewedBy: req.user.id,
+        reviewedBy: req.user._id,
         reviewedAt: Date.now(),
       },
       { new: true }

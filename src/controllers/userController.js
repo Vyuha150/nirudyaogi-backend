@@ -41,7 +41,7 @@ export const getAllUsers = async (req, res) => {
       total,
       page,
       pages: Math.ceil(total / limit),
-      users,
+      data: users,
     });
   } catch (error) {
     res.status(500).json({
@@ -68,7 +68,7 @@ export const getUserById = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      user,
+      data: user,
     });
   } catch (error) {
     res.status(500).json({
@@ -267,6 +267,78 @@ export const toggleUserStatus = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to toggle user status",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get current user stats (rank, points)
+// @route   GET /api/users/me/stats
+// @access  Private
+export const getMyStats = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    
+    // Calculate rank
+    const rank = await User.countDocuments({ points: { $gt: user.points } }) + 1;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        points: user.points,
+        rank: rank,
+        badgesCount: user.badges.length,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch stats",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get current user activity timeline
+// @route   GET /api/users/me/activity
+// @access  Private
+export const getActivityTimeline = async (req, res) => {
+  try {
+    // In a real app, you might query multiple collections (applications, votes, etc.)
+    // For now, we'll return a sorted list of recent events.
+    const user = await User.findById(req.user.id);
+    
+    const activity = [];
+    
+    // Add badge earnings
+    user.badges.forEach(badge => {
+      activity.push({
+        type: "badge",
+        description: `Earned ${badge.name} Badge`,
+        timestamp: badge.earnedDate,
+        icon: "award",
+      });
+    });
+
+    // Add account creation
+    activity.push({
+      type: "account",
+      description: "Joined Nirudyogi Hub",
+      timestamp: user.createdAt,
+      icon: "user-plus",
+    });
+
+    // Sort by date descending
+    activity.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    res.status(200).json({
+      success: true,
+      data: activity,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch activity timeline",
       error: error.message,
     });
   }

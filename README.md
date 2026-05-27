@@ -59,7 +59,9 @@ backend/
 - `GET /` - Welcome message
 - `GET /api/health` - Health check endpoint
 
-More endpoints will be added as the project develops.
+## API Documentation
+
+Full endpoint documentation, including request and response structures, is available in [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md).
 
 ## Environment Variables
 

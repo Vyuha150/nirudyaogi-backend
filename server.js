@@ -13,6 +13,10 @@ import schemeApplicationRoutes from "./src/routes/schemeApplicationRoutes.js";
 import uploadRoutes from "./src/routes/uploadRoutes.js";
 import taskRoutes from "./src/routes/taskRoutes.js";
 import taskApplicationRoutes from "./src/routes/taskApplicationRoutes.js";
+import pollRoutes from "./src/routes/pollRoutes.js";
+import badgeRoutes from "./src/routes/badgeRoutes.js";
+import digitalTwinRoutes from "./src/routes/digitalTwinRoutes.js";
+import membershipRoutes from "./src/routes/membershipRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,6 +75,10 @@ app.use("/api/scheme-applications", schemeApplicationRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/task-applications", taskApplicationRoutes);
+app.use("/api/polls", pollRoutes);
+app.use("/api/badges", badgeRoutes);
+app.use("/api/digital-twin", digitalTwinRoutes);
+app.use("/api/membership", membershipRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

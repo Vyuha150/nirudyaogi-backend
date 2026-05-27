@@ -6,6 +6,7 @@ import {
   updateScheme,
   deleteScheme,
   getSchemeStats,
+  getRecommendedSchemes,
 } from "../controllers/schemeController.js";
 import { protect, authorize } from "../middleware/auth.js";
 
@@ -19,6 +20,7 @@ router.delete("/:id", protect, authorize("admin"), deleteScheme);
 
 // Public routes
 router.get("/", getSchemes);
+router.get("/recommended", protect, getRecommendedSchemes);
 router.get("/:id", getScheme);
 
 export default router;

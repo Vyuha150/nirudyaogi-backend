@@ -43,7 +43,7 @@ export const submitApplication = async (req, res) => {
 
     // Check for existing application
     const existingApplication = await TaskApplication.findOne({
-      user: req.user.id,
+      user: req.user._id,
       task,
       status: { $in: ["pending", "approved"] },
     });
@@ -57,7 +57,7 @@ export const submitApplication = async (req, res) => {
 
     // Create application
     const application = await TaskApplication.create({
-      user: req.user.id,
+      user: req.user._id,
       task,
       availability,
       skills,
@@ -90,7 +90,7 @@ export const submitApplication = async (req, res) => {
 // @access  Private
 export const getMyApplications = async (req, res) => {
   try {
-    const applications = await TaskApplication.find({ user: req.user.id })
+    const applications = await TaskApplication.find({ user: req.user._id })
       .populate("task", "title location date duration points category")
       .sort({ submittedAt: -1 });
 
@@ -167,7 +167,7 @@ export const getApplication = async (req, res) => {
 
     // Check authorization (user can see own, admin can see all)
     if (
-      application.user._id.toString() !== req.user.id &&
+      application.user._id.toString() !== req.user._id.toString() &&
       req.user.role !== "admin"
     ) {
       return res.status(403).json({
@@ -210,7 +210,7 @@ export const updateApplicationStatus = async (req, res) => {
     application.status = status;
     application.adminNotes = adminNotes;
     application.reviewedAt = Date.now();
-    application.reviewedBy = req.user.id;
+    application.reviewedBy = req.user._id;
 
     await application.save();
 

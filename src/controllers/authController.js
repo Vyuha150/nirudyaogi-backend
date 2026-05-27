@@ -144,11 +144,11 @@ export const logout = async (req, res) => {
 // @access  Private
 export const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id);
+    const user = await User.findById(req.user._id);
 
     res.status(200).json({
       success: true,
-      user,
+      data: user,
     });
   } catch (error) {
     res.status(500).json({
@@ -170,7 +170,7 @@ export const updateDetails = async (req, res) => {
       location: req.body.location,
     };
 
-    const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
+    const user = await User.findByIdAndUpdate(req.user._id, fieldsToUpdate, {
       new: true,
       runValidators: true,
     });
@@ -192,7 +192,7 @@ export const updateDetails = async (req, res) => {
 // @access  Private
 export const updatePassword = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select("+password");
+    const user = await User.findById(req.user._id).select("+password");
 
     // Check current password
     if (!(await user.comparePassword(req.body.currentPassword))) {
@@ -210,6 +210,97 @@ export const updatePassword = async (req, res) => {
     res.status(500).json({
       success: false,
       message: error.message || "Error updating password",
+    });
+  }
+};
+
+// @desc    Send OTP to phone
+// @route   POST /api/auth/send-otp
+// @access  Public
+export const sendOTP = async (req, res) => {
+  try {
+    const { phone } = req.body;
+
+    if (!phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a phone number",
+      });
+    }
+
+    // Generate 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Find user by phone (or create if doesn't exist? usually sign in/up logic)
+    // For this flow, we'll assume the user might exist or not.
+    let user = await User.findOne({ phone });
+
+    if (!user) {
+        // If user doesn't exist, we can't really "sign in" with OTP alone unless we create a placeholder
+        // For simplicity, let's assume they must register first or we create a minimal user
+        return res.status(404).json({
+            success: false,
+            message: "User not found with this phone number. Please sign up first.",
+        });
+    }
+
+    user.otp = otp;
+    user.otpExpires = otpExpires;
+    await user.save();
+
+    // In a real app, send OTP via SMS provider
+    console.log(`OTP for ${phone}: ${otp}`);
+
+    res.status(200).json({
+      success: true,
+      message: "OTP sent successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || "Error sending OTP",
+    });
+  }
+};
+
+// @desc    Verify OTP and sign in
+// @route   POST /api/auth/verify-otp
+// @access  Public
+export const verifyOTP = async (req, res) => {
+  try {
+    const { phone, otp } = req.body;
+
+    if (!phone || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide phone and OTP",
+      });
+    }
+
+    const user = await User.findOne({
+      phone,
+      otp,
+      otpExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired OTP",
+      });
+    }
+
+    // Clear OTP
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    await user.save();
+
+    sendTokenResponse(user, 200, res);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || "Error verifying OTP",
     });
   }
 };

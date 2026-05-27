@@ -6,12 +6,18 @@ import {
   updateUser,
   deleteUser,
   toggleUserStatus,
+  getMyStats,
+  getActivityTimeline,
 } from "../controllers/userController.js";
 import { protect, authorize } from "../middleware/auth.js";
 
 const router = express.Router();
 
-// All routes are protected and require admin role
+// Current user routes
+router.get("/me/stats", protect, getMyStats);
+router.get("/me/activity", protect, getActivityTimeline);
+
+// Admin only routes
 router.use(protect);
 router.use(authorize("admin"));
 

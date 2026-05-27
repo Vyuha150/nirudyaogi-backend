@@ -84,7 +84,7 @@ export const getScheme = async (req, res) => {
 // @access  Private/Admin
 export const createScheme = async (req, res) => {
   try {
-    req.body.createdBy = req.user.id;
+    req.body.createdBy = req.user._id;
 
     const scheme = await Scheme.create(req.body);
 
@@ -202,6 +202,32 @@ export const getSchemeStats = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error fetching statistics",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get recommended schemes for current user
+// @route   GET /api/schemes/recommended
+// @access  Private
+export const getRecommendedSchemes = async (req, res) => {
+  try {
+    // In a real app, match user skills, location, and census data with scheme requirements
+    // For now, return active schemes with priority to those matching user location
+    const user = await req.user; // Assuming protect middleware adds user
+    
+    const schemes = await Scheme.find({ status: "active" })
+      .limit(6)
+      .sort("-applicationCount");
+
+    res.status(200).json({
+      success: true,
+      data: schemes,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error fetching recommended schemes",
       error: error.message,
     });
   }

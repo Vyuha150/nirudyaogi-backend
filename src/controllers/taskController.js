@@ -82,7 +82,7 @@ export const getTask = async (req, res) => {
 // @access  Private/Admin
 export const createTask = async (req, res) => {
   try {
-    req.body.createdBy = req.user.id;
+    req.body.createdBy = req.user._id;
     req.body.spotsLeft = req.body.spots;
 
     const task = await Task.create(req.body);
